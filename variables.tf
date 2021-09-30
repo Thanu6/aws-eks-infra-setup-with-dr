@@ -15,3 +15,15 @@ variable "environment" {
   default     = "demo"
 }
 
+variable "primary_region" {
+  description = "Region where the application infrastructure runs."
+  type        = string
+  default     = "ap-south-1"
+}
+
+variable "recovery_region" {
+  description = "Region receiving cross-region database backup copies."
+  type        = string
+  default     = "ap-southeast-1"
+}
+
