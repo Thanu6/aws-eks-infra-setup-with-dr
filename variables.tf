@@ -27,3 +27,25 @@ variable "recovery_region" {
   default     = "ap-southeast-1"
 }
 
+variable "deployment_mode" {
+  description = "Use recovery to build the application infrastructure without creating a database or backup plan."
+  type        = string
+  default     = "primary"
+
+  validation {
+    condition     = contains(["primary", "recovery"], var.deployment_mode)
+    error_message = "Deployment mode must be primary or recovery."
+  }
+}
+
+variable "vpc_cidr" {
+  description = "A /16 CIDR block for the VPC."
+  type        = string
+  default     = "10.40.0.0/16"
+
+  validation {
+    condition     = can(cidrnetmask(var.vpc_cidr)) && try(cidrnetmask(var.vpc_cidr) == "255.255.0.0", false)
+    error_message = "VPC CIDR must be a valid IPv4 /16 network."
+  }
+}
+
