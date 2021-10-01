@@ -1,0 +1,6 @@
+project_name    = "thanu-demo"
+environment     = "demo"
+primary_region  = "ap-south-1"
+recovery_region = "ap-southeast-1"
+deployment_mode = "primary"
+vpc_cidr        = "10.40.0.0/16"
