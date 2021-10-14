@@ -24,3 +24,18 @@ resource "aws_internet_gateway" "main" {
   }
 }
 
+resource "aws_subnet" "public" {
+  count = 2
+
+  vpc_id                  = aws_vpc.main.id
+  availability_zone       = local.availability_zones[count.index]
+  cidr_block              = cidrsubnet(var.vpc_cidr, 4, count.index)
+  map_public_ip_on_launch = true
+
+  tags = {
+    Name                                         = "${var.regional_name}-public-${count.index + 1}"
+    "kubernetes.io/role/elb"                     = "1"
+    "kubernetes.io/cluster/${var.regional_name}" = "shared"
+  }
+}
+
