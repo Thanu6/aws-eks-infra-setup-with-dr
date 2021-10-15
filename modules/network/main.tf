@@ -39,3 +39,17 @@ resource "aws_subnet" "public" {
   }
 }
 
+resource "aws_subnet" "private" {
+  count = 2
+
+  vpc_id            = aws_vpc.main.id
+  availability_zone = local.availability_zones[count.index]
+  cidr_block        = cidrsubnet(var.vpc_cidr, 4, count.index + 4)
+
+  tags = {
+    Name                                         = "${var.regional_name}-private-${count.index + 1}"
+    "kubernetes.io/role/internal-elb"            = "1"
+    "kubernetes.io/cluster/${var.regional_name}" = "shared"
+  }
+}
+
