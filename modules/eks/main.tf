@@ -30,3 +30,13 @@ data "aws_iam_policy_document" "node_assume_role" {
   }
 }
 
+resource "aws_iam_role" "nodes" {
+  name               = "${var.regional_name}-nodes"
+  assume_role_policy = data.aws_iam_policy_document.node_assume_role.json
+}
+
+resource "aws_iam_role_policy_attachment" "node_worker" {
+  role       = aws_iam_role.nodes.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy"
+}
+
