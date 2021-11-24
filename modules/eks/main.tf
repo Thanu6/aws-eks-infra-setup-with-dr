@@ -50,3 +50,14 @@ resource "aws_iam_role_policy_attachment" "node_ecr" {
   policy_arn = "arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly"
 }
 
+resource "aws_kms_key" "eks" {
+  description             = "EKS secrets for ${var.regional_name}"
+  deletion_window_in_days = 30
+  enable_key_rotation     = true
+}
+
+resource "aws_cloudwatch_log_group" "eks" {
+  name              = "/aws/eks/${var.regional_name}/cluster"
+  retention_in_days = 30
+}
+
