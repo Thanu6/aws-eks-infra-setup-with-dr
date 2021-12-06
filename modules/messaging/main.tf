@@ -33,3 +33,14 @@ resource "aws_kms_key" "messaging" {
   policy                  = data.aws_iam_policy_document.messaging_key.json
 }
 
+resource "aws_sns_topic" "events" {
+  name              = "${var.regional_name}-events"
+  kms_master_key_id = aws_kms_key.messaging.arn
+}
+
+resource "aws_sqs_queue" "dead_letter" {
+  name                      = "${var.regional_name}-dead-letter"
+  kms_master_key_id         = aws_kms_key.messaging.arn
+  message_retention_seconds = 1209600
+}
+
