@@ -44,3 +44,55 @@ resource "aws_sqs_queue" "dead_letter" {
   message_retention_seconds = 1209600
 }
 
+resource "aws_sqs_queue" "events" {
+  name                       = "${var.regional_name}-events"
+  kms_master_key_id          = aws_kms_key.messaging.arn
+  message_retention_seconds  = 345600
+  visibility_timeout_seconds = 60
+  receive_wait_time_seconds  = 20
+
+  redrive_policy = jsonencode({
+    deadLetterTargetArn = aws_sqs_queue.dead_letter.arn
+    maxReceiveCount     = 5
+  })
+}
+
+data "aws_iam_policy_document" "events_queue" {
+  statement {
+    sid     = "AllowTopicDelivery"
+    actions = ["sqs:SendMessage"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["sns.amazonaws.com"]
+    }
+
+    resources = [aws_sqs_queue.events.arn]
+
+    condition {
+      test     = "ArnEquals"
+      variable = "aws:SourceArn"
+      values   = [aws_sns_topic.events.arn]
+    }
+  }
+
+  statement {
+    sid     = "DenyInsecureTransport"
+    effect  = "Deny"
+    actions = ["sqs:*"]
+
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+
+    resources = [aws_sqs_queue.events.arn]
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
