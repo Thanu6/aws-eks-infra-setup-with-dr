@@ -96,3 +96,16 @@ data "aws_iam_policy_document" "events_queue" {
   }
 }
 
+resource "aws_sqs_queue_policy" "events" {
+  queue_url = aws_sqs_queue.events.id
+  policy    = data.aws_iam_policy_document.events_queue.json
+}
+
+resource "aws_sns_topic_subscription" "events" {
+  topic_arn            = aws_sns_topic.events.arn
+  protocol             = "sqs"
+  endpoint             = aws_sqs_queue.events.arn
+  raw_message_delivery = true
+
+  depends_on = [aws_sqs_queue_policy.events]
+}
