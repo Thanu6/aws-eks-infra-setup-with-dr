@@ -81,3 +81,32 @@ resource "aws_cloudformation_stack" "database_secret_attachment" {
   })
 }
 
+resource "aws_cloudformation_stack" "database_secret_rotation" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  name         = "${var.regional_name}-database-secret-rotation"
+  capabilities = ["CAPABILITY_IAM", "CAPABILITY_AUTO_EXPAND"]
+
+  template_body = jsonencode({
+    AWSTemplateFormatVersion = "2010-09-09"
+    Transform                = "AWS::SecretsManager-2020-07-23"
+    Resources = {
+      DatabaseSecretRotation = {
+        Type = "AWS::SecretsManager::RotationSchedule"
+        Properties = {
+          SecretId = aws_cloudformation_stack.database_secret_attachment[0].outputs["SecretArn"]
+          HostedRotationLambda = {
+            RotationType        = "PostgreSQLSingleUser"
+            RotationLambdaName  = "${var.regional_name}-database-rotation"
+            VpcSecurityGroupIds = aws_security_group.database_rotation[0].id
+            VpcSubnetIds        = join(",", var.private_subnet_ids)
+          }
+          RotationRules = {
+            AutomaticallyAfterDays = 90
+          }
+        }
+      }
+    }
+  })
+
+}
