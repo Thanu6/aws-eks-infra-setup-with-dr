@@ -14,3 +14,10 @@ variable "deployment_mode" {
   type = string
 }
 
+variable "database_arn" {
+  type = string
+}
+
+variable "database_kms_key_arn" {
+  type = string
+}
