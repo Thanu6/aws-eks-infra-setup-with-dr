@@ -15,3 +15,18 @@ resource "aws_kms_key" "backup_recovery" {
   enable_key_rotation     = true
 }
 
+resource "aws_backup_vault" "primary" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  name        = "${var.regional_name}-backup"
+  kms_key_arn = aws_kms_key.backup_primary[0].arn
+}
+
+resource "aws_backup_vault" "recovery" {
+  provider = aws.recovery
+  count    = var.deployment_mode == "primary" ? 1 : 0
+
+  name        = "${var.project_name}-${var.recovery_region}-recovery"
+  kms_key_arn = aws_kms_key.backup_recovery[0].arn
+}
+
