@@ -30,3 +30,21 @@ resource "aws_backup_vault" "recovery" {
   kms_key_arn = aws_kms_key.backup_recovery[0].arn
 }
 
+data "aws_iam_policy_document" "backup_assume_role" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["backup.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "backup" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  name               = "${var.regional_name}-backup"
+  assume_role_policy = data.aws_iam_policy_document.backup_assume_role.json
+}
+
