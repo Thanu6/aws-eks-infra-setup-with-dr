@@ -48,3 +48,17 @@ resource "aws_iam_role" "backup" {
   assume_role_policy = data.aws_iam_policy_document.backup_assume_role.json
 }
 
+resource "aws_iam_role_policy_attachment" "backup" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  role       = aws_iam_role.backup[0].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForBackup"
+}
+
+resource "aws_iam_role_policy_attachment" "restore" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  role       = aws_iam_role.backup[0].name
+  policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores"
+}
+
