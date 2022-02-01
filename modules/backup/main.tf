@@ -103,3 +103,43 @@ resource "aws_iam_role_policy" "backup_keys" {
   policy = data.aws_iam_policy_document.backup_keys[0].json
 }
 
+resource "aws_backup_plan" "database" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  name = "${var.regional_name}-daily"
+
+  rule {
+    rule_name         = "daily-database"
+    target_vault_name = aws_backup_vault.primary[0].name
+    schedule          = "cron(0 20 * * ? *)"
+    start_window      = 60
+    completion_window = 180
+
+    lifecycle {
+      delete_after = 14
+    }
+
+    copy_action {
+      destination_vault_arn = aws_backup_vault.recovery[0].arn
+
+      lifecycle {
+        delete_after = 30
+      }
+    }
+  }
+}
+
+resource "aws_backup_selection" "database" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  name         = "${var.regional_name}-database"
+  iam_role_arn = aws_iam_role.backup[0].arn
+  plan_id      = aws_backup_plan.database[0].id
+  resources    = [var.database_arn]
+
+  depends_on = [
+    aws_iam_role_policy_attachment.backup,
+    aws_iam_role_policy_attachment.restore,
+    aws_iam_role_policy.backup_keys,
+  ]
+}
