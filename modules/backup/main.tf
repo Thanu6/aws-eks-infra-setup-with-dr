@@ -62,3 +62,44 @@ resource "aws_iam_role_policy_attachment" "restore" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSBackupServiceRolePolicyForRestores"
 }
 
+data "aws_iam_policy_document" "backup_keys" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  statement {
+    actions = [
+      "kms:Decrypt",
+      "kms:DescribeKey",
+      "kms:Encrypt",
+      "kms:GenerateDataKey*",
+      "kms:ReEncrypt*",
+    ]
+    resources = [
+      var.database_kms_key_arn,
+      aws_kms_key.backup_primary[0].arn,
+      aws_kms_key.backup_recovery[0].arn,
+    ]
+  }
+
+  statement {
+    actions = ["kms:CreateGrant"]
+    resources = [
+      var.database_kms_key_arn,
+      aws_kms_key.backup_primary[0].arn,
+      aws_kms_key.backup_recovery[0].arn,
+    ]
+
+    condition {
+      test     = "Bool"
+      variable = "kms:GrantIsForAWSResource"
+      values   = ["true"]
+    }
+  }
+}
+
+resource "aws_iam_role_policy" "backup_keys" {
+  count = var.deployment_mode == "primary" ? 1 : 0
+
+  role   = aws_iam_role.backup[0].id
+  policy = data.aws_iam_policy_document.backup_keys[0].json
+}
+
