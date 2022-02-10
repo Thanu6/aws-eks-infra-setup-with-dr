@@ -6,3 +6,11 @@ output "private_subnet_ids" {
   value = module.network.private_subnet_ids
 }
 
+output "eks_cluster_name" {
+  value = module.eks.cluster_name
+}
+
+output "sns_topic_arn" {
+  value = module.messaging.topic_arn
+}
+
