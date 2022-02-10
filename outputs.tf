@@ -14,3 +14,11 @@ output "sns_topic_arn" {
   value = module.messaging.topic_arn
 }
 
+output "sqs_queue_url" {
+  value = module.messaging.queue_url
+}
+
+output "database_endpoint" {
+  value = module.database.endpoint
+}
+
