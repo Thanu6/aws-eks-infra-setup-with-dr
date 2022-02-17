@@ -22,3 +22,11 @@ output "database_endpoint" {
   value = module.database.endpoint
 }
 
+output "database_secret_arn" {
+  value = module.database.secret_arn
+}
+
+output "database_subnet_group" {
+  value = module.database.subnet_group
+}
+
