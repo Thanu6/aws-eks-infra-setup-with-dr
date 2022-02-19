@@ -30,3 +30,10 @@ output "database_subnet_group" {
   value = module.database.subnet_group
 }
 
+output "database_security_group_id" {
+  value = module.database.security_group_id
+}
+
+output "recovery_vault_arn" {
+  value = module.backup.recovery_vault_arn
+}
