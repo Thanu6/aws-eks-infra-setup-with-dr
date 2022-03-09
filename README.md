@@ -16,3 +16,13 @@ Terraform configuration for an AWS application environment.
 - Encrypted Multi-AZ PostgreSQL RDS instance
 - Secrets Manager database credentials with 90-day automatic rotation
 - Daily RDS backups copied from Mumbai to Singapore
+
+## Project structure
+
+The root configuration connects the modules in `modules/`:
+
+- `network` - VPC, subnets and routing
+- `eks` - cluster and worker nodes
+- `messaging` - SNS and SQS
+- `database` - RDS, credentials and rotation
+- `backup` - backup plan and recovery vault
