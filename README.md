@@ -26,3 +26,11 @@ The root configuration connects the modules in `modules/`:
 - `messaging` - SNS and SQS
 - `database` - RDS, credentials and rotation
 - `backup` - backup plan and recovery vault
+
+## Deployment
+
+Use existing AWS credentials, an S3 state bucket and a DynamoDB locking table.
+If you don't already have a `terraform.tfvars` file, copy
+`sample.tfvars` to `terraform.tfvars` and set the deployment values.
+The primary and recovery regions must differ. Secrets Manager generates the
+database credentials; remove any old `db_password` entry from `terraform.tfvars`.
