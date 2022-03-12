@@ -34,3 +34,19 @@ If you don't already have a `terraform.tfvars` file, copy
 `sample.tfvars` to `terraform.tfvars` and set the deployment values.
 The primary and recovery regions must differ. Secrets Manager generates the
 database credentials; remove any old `db_password` entry from `terraform.tfvars`.
+
+Initialize Terraform, review the plan, and apply it:
+
+```sh
+terraform init \
+  -backend-config="bucket=YOUR-STATE-BUCKET" \
+  -backend-config="key=thanu-demo/primary.tfstate" \
+  -backend-config="region=ap-southeast-1" \
+  -backend-config="dynamodb_table=YOUR-LOCK-TABLE" \
+  -backend-config="encrypt=true"
+terraform fmt -check
+terraform validate
+terraform plan -out=deployment.tfplan
+terraform apply deployment.tfplan
+terraform output
+```
