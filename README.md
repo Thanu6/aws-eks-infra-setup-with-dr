@@ -50,3 +50,8 @@ terraform plan -out=deployment.tfplan
 terraform apply deployment.tfplan
 terraform output
 ```
+
+Terraform state and saved plans contain the database password. Restrict access
+to both. Review AWS costs before applying; EKS, NAT gateways, RDS, Secrets
+Manager, Lambda and backups incur charges. Enable account-level EBS encryption
+for worker node volumes.
