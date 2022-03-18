@@ -55,3 +55,9 @@ Terraform state and saved plans contain the database password. Restrict access
 to both. Review AWS costs before applying; EKS, NAT gateways, RDS, Secrets
 Manager, Lambda and backups incur charges. Enable account-level EBS encryption
 for worker node volumes.
+
+The database secret ARN is available in the `database_secret_arn` output.
+Rotation uses a Lambda function in the VPC and may start immediately when
+enabled. Monitor rotation failures; do not change the secret-generation
+settings to rotate the password. The secret is retained if its CloudFormation
+stack is deleted; remove it separately when it is no longer needed.
