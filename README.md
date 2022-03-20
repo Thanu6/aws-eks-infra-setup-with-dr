@@ -65,3 +65,9 @@ stack is deleted; remove it separately when it is no longer needed.
 The EKS API endpoint is private. Access requires network connectivity to the
 VPC; this project does not create a VPN or access host. RDS deletion protection
 is enabled, and deletion requires a final snapshot.
+
+## Disaster recovery
+
+RDS backups run daily at 20:00 UTC. Local backups are retained for 14 days and
+copies in the recovery region for 30 days. Failover is manual, and recovery
+depends on the latest successful copy. Monitor backup jobs and test restores.
