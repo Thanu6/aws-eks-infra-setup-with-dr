@@ -61,3 +61,7 @@ Rotation uses a Lambda function in the VPC and may start immediately when
 enabled. Monitor rotation failures; do not change the secret-generation
 settings to rotate the password. The secret is retained if its CloudFormation
 stack is deleted; remove it separately when it is no longer needed.
+
+The EKS API endpoint is private. Access requires network connectivity to the
+VPC; this project does not create a VPN or access host. RDS deletion protection
+is enabled, and deletion requires a final snapshot.
