@@ -73,3 +73,15 @@ copies in the recovery region for 30 days. Failover is manual, and recovery
 depends on the latest successful copy. Monitor backup jobs and test restores.
 
 To recover in the secondary region:
+
+1. Use separate Terraform state that is accessible during a primary-region
+   outage. Set `deployment_mode = "recovery"` and `primary_region` to the
+   recovery region.
+2. Review and apply the recovery plan. It creates the network, EKS, messaging,
+   database subnet group and security group, but no database or backup plan.
+3. Restore the copied RDS recovery point through AWS Backup using the new
+   database subnet group and security group. The restore role needs access to
+   the recovery KMS key. Reset the restored database password and establish a
+   recovery-region secret and rotation before connecting the application.
+4. Deploy the application and update its database, SNS, SQS and traffic
+   endpoints. The restored database is not managed by the recovery state.
