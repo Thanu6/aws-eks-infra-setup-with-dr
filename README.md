@@ -85,3 +85,6 @@ To recover in the secondary region:
    recovery-region secret and rotation before connecting the application.
 4. Deploy the application and update its database, SNS, SQS and traffic
    endpoints. The restored database is not managed by the recovery state.
+
+SQS messages, application images, secrets and DNS are not replicated. The
+project does not configure automatic failover or backup-failure alarms.
